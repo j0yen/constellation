@@ -43,6 +43,7 @@ homeward-ingest = "hub"   # AIMD cadence loop — pulls shelter data
 homeward-report = "hub"   # Owner report API (:8081)
 homeward-embed  = "hub"   # DINOv2 FastAPI sidecar (Python/uv)
 homeward-mcp    = "hub"   # absorbed from hub hand-edit 2026-09-13
+homeward-wall   = "hub"   # pawsandpetals wall :8090 — unit ExecCondition is commented out pending this key
 
 # Node-local (one per node, topology constraint)
 wm-busbridge = "node-local"  # bridges this node's agorabus to NATS
