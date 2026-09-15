@@ -35,6 +35,11 @@ ctrace-reap = "node-local"          # reaps local bpftrace tracers
 # must NOT be relocated to the hub — committing a remote stale copy is wrong.
 summa-commit = "node-local"         # auto-commits ~/Notes vault 4x/day
 
+# vibeloop-*: PRD-wm-node-loop-placement — LLM loop pinned to redbaron only
+vibeloop-tick    = "redbaron"       # claude-vibeloop.service — one /vibeloop cycle
+vibeloop-measure = "redbaron"       # claude-vibeloop-measure.service — deploy→measure step
+vibeloop-digest  = "redbaron"       # claude-vibeloop-digest.service — daily digest
+
 # ---------------------------------------------------------------------------
 # Subscriber daemons
 # ---------------------------------------------------------------------------
