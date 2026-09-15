@@ -64,6 +64,11 @@ echo "summa-commit: committed — ${commit_msg}"
 
 # ---- 6. Push if remote exists ---------------------------------------------------
 if remote_url=$(${GIT} remote get-url origin 2>/dev/null); then
+    # Other nodes now pull/push this same vault too (summa-vault-sync.sh
+    # fleet-wide), so rebase onto whatever they landed before pushing our
+    # own commit, rather than risking a bare `push` rejection.
+    echo "summa-commit: pulling --rebase --autostash before push"
+    ${GIT} pull --rebase --autostash --quiet
     echo "summa-commit: pushing to ${remote_url}"
     ${GIT} push
     echo "summa-commit: push complete"
