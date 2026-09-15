@@ -104,6 +104,13 @@
     dest: "{{ ansible_env.HOME }}/.config/wintermute/node.toml"
   become: false
 
+- name: Deploy cloud/placement.toml (daemon placement — consumed by wm-node should-run)
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../../cloud/placement.toml"
+    dest: "{{ ansible_env.HOME }}/.config/wintermute/placement.toml"
+    mode: "0644"
+  become: false
+
 # ---------------------------------------------------------------------------
 # 5. systemd user units + lingering
 # ---------------------------------------------------------------------------

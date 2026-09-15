@@ -46,6 +46,21 @@ Pre-modified hub service files live in `cloud/systemd/hub/`. The relocation scri
 in preference to the laptop originals (since the laptop originals have hardcoded `/home/jsy/`
 paths that need `%h` substitution for cross-user portability).
 
+## Getting placement.toml onto a node
+
+`cloud/placement.toml` must land at `~/.config/wintermute/placement.toml` on
+every node before `wm-node should-run`/`doctor` can consult it — a missing
+file is permissive (exit 0, stderr warning), which silently masks drift. Two
+ways to install it, either is authoritative since both just copy the repo file:
+
+1. **Ansible** — the "Deploy cloud/placement.toml" task in
+   `ansible/roles/fleet-member/tasks/main.yml` copies it alongside `node.toml`
+   on every `site.yml` run.
+2. **Manual** — `cloud/scripts/install-placement.sh [host...]` (default:
+   `carbon redbaron ryzen7 hub`) scp's the file to each host and runs
+   `wm-node should-run summa-commit` there to confirm it took, since ansible
+   runs here are manual/on-demand rather than continuous.
+
 ## Adding a new timer
 
 1. Edit `cloud/placement.toml` and add an entry:

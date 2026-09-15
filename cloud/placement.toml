@@ -5,15 +5,19 @@
 #   "node-local" — every node runs its own instance
 #   (unset)      — placement TBD / out of scope
 #
-# Consumed by: wm-node should-run <daemon>
+# Consumed by: wm-node should-run <daemon>. wm-node's Placement loader is a
+# FLAT top-level table (it does not descend into TOML sections) — this file
+# used to be split into [timers]/[daemons]/[subscribers] tables, which made
+# every entry invisible to wm-node (a table value isn't a string, so it was
+# silently dropped). Flattened 2026-09-15 so wm-node actually reads this file;
+# the old section groupings survive below as comments.
+# Also consumed by cloud/scripts/relocate-timers.sh (grep-based line scan —
+# always was section-agnostic) and cloud/scripts/install-placement.sh.
 # See: cloud/docs/timer-placement.md for rationale.
 
 # ---------------------------------------------------------------------------
-# Timers
-# ---------------------------------------------------------------------------
-[timers]
-
 # Fleet timers (relocated to hub — fire on schedule, not "when laptop is open")
+# ---------------------------------------------------------------------------
 roundtable = "hub"
 roundtable-bind = "hub"
 claude-self-review = "hub"
@@ -31,19 +35,14 @@ ctrace-reap = "node-local"          # reaps local bpftrace tracers
 # must NOT be relocated to the hub — committing a remote stale copy is wrong.
 summa-commit = "node-local"         # auto-commits ~/Notes vault 4x/day
 
-# Aggregate lists (consumed by carbon-reminders-cloud classification gate)
-fleet      = ["claude-self-review", "claude-review-due", "roundtable", "roundtable-bind", "adopt-cron", "consign-drain", "claude-chaff", "trim-relief", "ballast-guard"]
-node_local = ["cloudbuild-watchdog", "ctrace-reap", "summa-commit"]
-
 # ---------------------------------------------------------------------------
 # Subscriber daemons
 # ---------------------------------------------------------------------------
-[daemons]
-
 # Hub-bound (must run 24/7; laptop sleeps corrupt cadence timing)
 homeward-ingest = "hub"   # AIMD cadence loop — pulls shelter data
 homeward-report = "hub"   # Owner report API (:8081)
 homeward-embed  = "hub"   # DINOv2 FastAPI sidecar (Python/uv)
+homeward-mcp    = "hub"   # absorbed from hub hand-edit 2026-09-13
 
 # Node-local (one per node, topology constraint)
 wm-busbridge = "node-local"  # bridges this node's agorabus to NATS
@@ -53,15 +52,17 @@ wm-tether    = "node-local"  # fleet link supervisor
 # recalld = ???  # canonical agentic memory; placement TBD
 
 # ---------------------------------------------------------------------------
-# Subscribers (canonical classification used by carbon-subscribers-cloud PRD)
+# Aggregate lists — NOT daemon placements. Kept out of the daemon namespace
+# above (as plain string values) so wm-node's Placement loader (which now
+# tolerates non-string sibling keys, ignoring rather than failing on them)
+# never resolves a daemon lookup against one of these by accident. The old
+# [subscribers] section had its own "node_local" array, which would collide
+# with the timers one below as a duplicate top-level key now that sections
+# are gone — renamed subscribers_* to avoid that.
 # ---------------------------------------------------------------------------
-[subscribers]
+fleet      = ["claude-self-review", "claude-review-due", "roundtable", "roundtable-bind", "adopt-cron", "consign-drain", "claude-chaff", "trim-relief", "ballast-guard"]
+node_local = ["cloudbuild-watchdog", "ctrace-reap", "summa-commit"]
 
-# Hub-bound fleet subscribers (run 24/7 on hub; not laptop-local)
-hub = ["homeward-ingest", "homeward-report", "homeward-embed"]
-
-# Node-local subscribers (one per node, topology constraint)
-node_local = ["wm-busbridge", "wm-tether"]
-
-# Out of scope — placement TBD
-unset = ["recalld"]
+subscribers_hub        = ["homeward-ingest", "homeward-report", "homeward-embed", "homeward-mcp"]
+subscribers_node_local = ["wm-busbridge", "wm-tether"]
+subscribers_unset      = ["recalld"]
